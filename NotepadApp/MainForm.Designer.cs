@@ -117,12 +117,15 @@ namespace NotepadApp
             //
             // lstNotlar
             //
+            lstNotlar.DrawMode = DrawMode.OwnerDrawFixed;
             lstNotlar.Font = new Font("Segoe UI", 10F);
             lstNotlar.IntegralHeight = false;
+            lstNotlar.ItemHeight = 42;
             lstNotlar.Location = new Point(12, 97);
             lstNotlar.Name = "lstNotlar";
             lstNotlar.Size = new Size(258, 418);
             lstNotlar.SelectedIndexChanged += LstNotlar_SelectedIndexChanged;
+            lstNotlar.DrawItem += LstNotlar_DrawItem;
             //
             // lblNotSayisi
             //

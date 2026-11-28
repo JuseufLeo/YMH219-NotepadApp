@@ -15,6 +15,10 @@ namespace NotepadApp
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "YMH219-NotepadApp", "notlar.json"));
 
+        // Listede her not iki satır çizilir: kalın başlık + gri kategori/tarih
+        private readonly Font listeBaslikFont = new Font("Segoe UI", 10F, FontStyle.Bold);
+        private readonly Font listeAltFont = new Font("Segoe UI", 8.5F);
+
         private Not secili;          // düzenlenen not (null ise yeni not yazılıyor)
         private bool degisti;        // kaydedilmemiş değişiklik var mı
         private bool yukleniyor;     // alanlar koddan doldurulurken olaylar tetiklenmesin
@@ -123,6 +127,31 @@ namespace NotepadApp
             ListedeSec(tiklanan);
         }
 
+        /// <summary>Not listesindeki her satırı çizer: başlık ve altında kategori + son düzenleme tarihi.</summary>
+        private void LstNotlar_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            e.DrawBackground();
+            if (e.Index < 0 || lstNotlar.Items[e.Index] is not Not not) return;
+
+            bool seciliSatir = (e.State & DrawItemState.Selected) != 0;
+            Color anaRenk = seciliSatir ? SystemColors.HighlightText : SystemColors.ControlText;
+            Color altRenk = seciliSatir ? SystemColors.HighlightText : Color.Gray;
+            Rectangle r = e.Bounds;
+            var bicim = TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+
+            // Sığmayan uzun başlıklar "..." ile kısaltılır
+            TextRenderer.DrawText(e.Graphics, not.Baslik, listeBaslikFont,
+                new Rectangle(r.X + 6, r.Y + 3, r.Width - 10, r.Height / 2), anaRenk, bicim);
+            string alt = (string.IsNullOrWhiteSpace(not.Kategori) ? "" : not.Kategori + "  ·  ")
+                         + not.DuzenlemeTarihi.ToString("dd.MM.yyyy HH:mm");
+            TextRenderer.DrawText(e.Graphics, alt, listeAltFont,
+                new Rectangle(r.X + 6, r.Y + r.Height / 2, r.Width - 10, r.Height / 2 - 2), altRenk, bicim);
+
+            using (var cizgi = new Pen(Color.FromArgb(230, 230, 230)))
+                e.Graphics.DrawLine(cizgi, r.Left, r.Bottom - 1, r.Right, r.Bottom - 1);
+            e.DrawFocusRectangle();
+        }
+
         private void ListedeSec(Not not)
         {
             yukleniyor = true;
@@ -158,7 +187,7 @@ namespace NotepadApp
             yukleniyor = false;
             ListedeSec(null);
             DegisiklikDurumu(false);
-            txtBaslik.Focus();
+            ActiveControl = txtBaslik;   // yeni notta imleç başlık kutusunda olsun (form açılırken de çalışır)
         }
 
         private void Editor_Changed(object sender, EventArgs e)
